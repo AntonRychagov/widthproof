@@ -5,6 +5,8 @@
 Find the screen widths where a translation hides the checkout button, a booking code widens the page, or a longer fare name covers the help control. WidthProof loads the original page and each text variant in separate Chromium sessions at the same widths. It saves a local report and a Playwright test for each new failure.
 
 [![The checkout label fits at 359 px, then clips from 360 to 387 px in a 101-width Chromium scan](https://widthproof.yanton.chatgpt.site/widthproof-preview.png)](https://widthproof.yanton.chatgpt.site/?lang=en#try)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-antonrychagov-widthproof-0740b533/badge.svg)](https://www.tensorblock.co/mcp/servers/github-antonrychagov-widthproof-0740b533)
+
 
 [Read the 360 px case study](docs/between-breakpoints.md) · [Watch the MCP results](https://widthproof.yanton.chatgpt.site/?lang=en#mcp) · [Share a result](https://github.com/AntonRychagov/widthproof/issues/1) · [Contribute](CONTRIBUTING.md)
 

@@ -7,6 +7,8 @@
 Для каждой ширины WidthProof открывает исходную страницу и варианты с другим текстом в отдельных контекстах Chromium. В отчёт о новых дефектах попадают только те сочетания правила и CSS-селектора, которых не было на исходной странице при той же ширине.
 
 [![Кнопка помещается на 359 px, но обрезается в диапазоне от 360 до 387 px](https://widthproof.yanton.chatgpt.site/widthproof-preview.png)](https://widthproof.yanton.chatgpt.site/?lang=ru#try)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-antonrychagov-widthproof-0740b533/badge.svg)](https://www.tensorblock.co/mcp/servers/github-antonrychagov-widthproof-0740b533)
+
 
 [Разбор ошибки на 360 px (EN)](docs/between-breakpoints.md) · [Проверка через MCP](https://widthproof.yanton.chatgpt.site/?lang=ru#mcp) · [Оставить отзыв](https://github.com/AntonRychagov/widthproof/issues/1) · [Помочь проекту](CONTRIBUTING.md)
 
