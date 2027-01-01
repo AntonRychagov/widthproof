@@ -1,12 +1,26 @@
 # WidthProof
 
-[Interactive demo](https://widthproof.yanton.chatgpt.site/) · [MCP setup](#connect-an-ai-coding-agent-over-mcp) · [Русский](README.ru.md) · [Example page](examples/order.html) · [Example config](examples/order.json) · [MIT](LICENSE)
+[Try your own text](https://widthproof.yanton.chatgpt.site/?lang=en#try) · [Interactive report](https://widthproof.yanton.chatgpt.site/?lang=en) · [MCP setup](#connect-an-ai-coding-agent-over-mcp) · [Русский](README.ru.md) · [Example page](examples/order.html) · [Example config](examples/order.json) · [MIT](LICENSE)
 
 Find the screen widths where a translation hides the checkout button, a booking code widens the page, or a longer fare name covers the help control. WidthProof loads the original page and each text variant in separate Chromium sessions at the same widths. It saves a local report and a Playwright test for each new failure.
 
+[![The checkout label fits at 359 px, then clips from 360 to 387 px in a 101-width Chromium scan](https://widthproof.yanton.chatgpt.site/widthproof-preview.png)](https://widthproof.yanton.chatgpt.site/?lang=en#try)
+
+[Read the 360 px case study](docs/between-breakpoints.md) · [Watch the MCP results](https://widthproof.yanton.chatgpt.site/?lang=en#mcp) · [Share a result](https://github.com/AntonRychagov/widthproof/issues/1) · [Contribute](CONTRIBUTING.md)
+
 ## Try it with Node.js 22+
 
-**From the source ZIP**, unzip it and run these commands from the directory containing `package.json`.
+**Run the ticket example in a new, empty folder.** These commands work in PowerShell and POSIX shells. npm installs the [0.2.0 tarball](https://widthproof.yanton.chatgpt.site/widthproof-0.2.0.tgz) directly from the demo site. The copy step puts editable files in `examples/`.
+
+```sh
+npm init -y
+npm install --save-dev https://widthproof.yanton.chatgpt.site/widthproof-0.2.0.tgz
+npx playwright install chromium
+node -e "require('node:fs').cpSync('node_modules/widthproof/examples','examples',{recursive:true,force:false})"
+npx widthproof examples/order.json --out demo --no-fail
+```
+
+**Or build from source.** Unpack the [source ZIP](https://widthproof.yanton.chatgpt.site/widthproof-src.zip) and run these commands in the folder containing `package.json`.
 
 ```sh
 npm ci
@@ -14,15 +28,9 @@ npx playwright install chromium
 npm run demo
 ```
 
-**From the npm archive**, place the downloaded tarball in a project directory.
+Open **`demo/index.html`** locally. Both routes check 27 widths with the original text and four variants, for 135 measurements. Look for three intentional failures. The payment label gets clipped, the booking code makes the page scroll sideways, and the fare name covers the help button. The demo uses `--no-fail` so you can inspect the report even when it finds issues.
 
-```sh
-npm install --save-dev ./widthproof-0.2.0.tgz
-npx playwright install chromium
-npx widthproof node_modules/widthproof/examples/order.json --out demo --no-fail
-```
-
-Open **`demo/index.html`** locally. Switch between Russian and English in the report. The train ticket fixture deliberately breaks under longer text. The demo uses `--no-fail` so you can examine failures without stopping your build.
+[Run the generated Playwright tests and verify the CSS fix](#reproduce-and-fix). From a fresh source checkout, `npm run verify:demo` also checks both versions automatically.
 
 ## Connect an AI coding agent over MCP
 
@@ -32,10 +40,10 @@ Choose one startup mode. Use `--demo` for the bundled ticket or `--config /absol
 
 ### Codex CLI
 
-Run these commands from the source directory after the setup above. For an installed archive, replace `dist/mcp.js` with `node_modules/widthproof/dist/mcp.js`.
+After installing the tarball, run these commands in the same folder. For a build from source, replace `node_modules/widthproof/dist/mcp.js` with `dist/mcp.js`.
 
 ```sh
-codex mcp add widthproof -- node "$PWD/dist/mcp.js" --demo
+codex mcp add widthproof -- node "$PWD/node_modules/widthproof/dist/mcp.js" --demo
 codex mcp get widthproof
 ```
 
@@ -72,7 +80,7 @@ The scan returns `structuredContent` and the same JSON as text. Fields include `
 
 Use `{}` to scan all configured widths and variants. You may instead select up to 64 distinct custom integer widths inside the configured range and a subset of variant names. An MCP scan allows **500 measurements** including the original. Two widths × (one original + four demo variants) give ten measurements. For longer runs use the CLI. Read evidence and tests in the same session using zero-based indices from the latest scan.
 
-For a custom project the generated MCP test omits the page address. Set `WIDTHPROOF_URL` to the page URL or local file path before running the saved spec. For the demo set it to `./examples/order.html` when running from the source root.
+For a custom project the generated MCP test omits the page address. Set `WIDTHPROOF_URL` to the page URL or local file path before running the saved spec. For the demo, use `./examples/order.html` from the folder where you ran the [quick start](#try-it-with-nodejs-22).
 
 WidthProof never edits application files. A coding agent with separate editor access can apply the change and repeat the same scan. Use synthetic data. The MCP client receives tool results and may forward screenshots, selectors and test content to a model. Review the generated code before running it.
 
@@ -157,14 +165,31 @@ The probe examines the main document at initial scroll position with reduced mot
 
 ## Reproduce and fix
 
-From the source root after `npm run demo`, install the test runner and run the generated spec. The second command uses POSIX shell syntax.
+After either quick start, stay in the directory containing `demo/` and `examples/`. Install the test runner once with `npm install --save-dev @playwright/test@1.66.1`.
+
+**macOS or Linux (POSIX shell)**
 
 ```sh
-npm install --save-dev @playwright/test@1.66.1
 WIDTHPROOF_URL=./examples/order.html npx playwright test demo/repro.spec.mjs
 ```
 
-The tests should fail on the original fixture. Add `<link rel="stylesheet" href="./fix.css">` just before `</head>` in `examples/order.html`. Run the **same spec** again to check the fix. For other local files the spec resolves relative paths from the working directory. Run it from the JSON file's directory with the spec in your test tree, or set `WIDTHPROOF_URL` to a path or URL. The runner must be able to find the spec.
+**Windows (PowerShell)**
+
+```powershell
+$env:WIDTHPROOF_URL = "./examples/order.html"
+npx playwright test demo/repro.spec.mjs
+Remove-Item Env:WIDTHPROOF_URL
+```
+
+The original ticket should fail with `Regression with replacement copy`. In `examples/order.html`, insert the following line just before `</head>`.
+
+```html
+<link rel="stylesheet" href="./fix.css">
+```
+
+Repeat the block for your shell using the **same test file**. All three tests should pass. Scanning again first would overwrite that file.
+
+If you see `ERR_FILE_NOT_FOUND`, check the working directory. The CLI resolves relative page paths from the JSON file's directory. The generated test resolves them from the shell's working directory. If you skipped the copy step, use `./node_modules/widthproof/examples/order.html` as `WIDTHPROOF_URL` to reproduce the original failures. For a running app, use its URL, for example `http://localhost:5173/checkout`.
 
 ## CI and privacy
 
@@ -176,4 +201,4 @@ The CLI saves results on the machine running WidthProof. Only scan trusted pages
 
 Run `npm run demo:interactive` to check the train ticket from 320 to 420 CSS pixels in one-pixel steps, repeat the sweep with the patch, then generate `demo/index.html`. The **Try copy** tab changes the ticket locally and lets you toggle the CSS fix. This tab is specific to the bundled fixture. For your page, use the JSON configuration and CLI.
 
-To use an existing compatible Chromium binary, set `WIDTHPROOF_CHROMIUM` to its executable path. Prefer Playwright's own Chromium for reproducibility.
+For reproducible scans, use Playwright's Chromium. To run the WidthProof CLI with another compatible Chromium build, set `WIDTHPROOF_CHROMIUM` to the actual executable path. For example, use `export WIDTHPROOF_CHROMIUM=/usr/bin/chromium` in a POSIX shell or `$env:WIDTHPROOF_CHROMIUM = "C:/Chromium/chrome.exe"` in PowerShell. This setting does not configure the separate Playwright test runner.

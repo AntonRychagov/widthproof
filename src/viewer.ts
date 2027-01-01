@@ -5,7 +5,15 @@ export function mount({ report, spec, demo }: {
   report: Report; spec: string; demo?: DemoData;
 }) {
   const { widths, config, samples, regressions, evidence } = report;
-  let ru = true, tab = demo?.mcp && location.hash === '#mcp' ? 3 : 0, selected = 0;
+  const hosted = Boolean(demo) && ['http:', 'https:'].includes(location.protocol);
+  const sections = ['', '#try', '#setup', '#mcp'];
+  const section = () => {
+    const index = sections.indexOf(location.hash);
+    if (!demo || index < 0 || (index === 3 && !demo.mcp)) return 0;
+    return index;
+  };
+  let ru = !hosted || new URLSearchParams(location.search).get('lang') !== 'en';
+  let tab = section(), selected = 0;
   let mode = window.innerWidth < 620 ? 2 : 0;
   let demoKey = '#pay', demoWidth = 360, patched = false;
   const entries = Object.values(config.variants).flatMap(v => Object.entries(v));
@@ -65,13 +73,19 @@ export function mount({ report, spec, demo }: {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
+  function updateLink() {
+    if (!hosted) return;
+    const url = new URL(location.href);
+    url.searchParams.set('lang',ru ? 'ru' : 'en');
+    url.hash = sections[tab];
+    history.replaceState(null, '', url);
+  }
   function switchTab(index:number) {
     tab = index;
-    if (location.protocol === 'https:' || location.protocol === 'http:') {
-      history.replaceState(null, '', index===3 ? '#mcp' : location.pathname + location.search);
-    }
+    updateLink();
     render(); window.scrollTo(0,0);
   }
+  if (hosted) window.addEventListener('hashchange',()=>switchTab(section()));
   function head() {
     const nav = document.querySelector('nav')!;
     const actions = document.querySelector<HTMLElement>('.actions')!;
@@ -80,7 +94,7 @@ export function mount({ report, spec, demo }: {
     if (demo) btn(nav,tr('Свой текст','Try copy'),'',()=>switchTab(1),tab === 1);
     if (demo?.mcp) btn(nav,'MCP','',()=>switchTab(3),tab === 3);
     btn(nav,tr('Как запустить','How to run'),'',()=>switchTab(2),tab === 2);
-    btn(actions,ru?'EN':'RU','btn',()=> { ru = !ru; render(); }).setAttribute('aria-label',tr('Switch to English','Переключить на русский'));
+    btn(actions,ru?'EN':'RU','btn',()=> { ru = !ru; updateLink(); render(); }).setAttribute('aria-label',tr('Switch to English','Переключить на русский'));
     if (demo) {
       const gh = el('a',actions,'btn project','GitHub');
       gh.href='https://github.com/AntonRychagov/widthproof';
@@ -93,6 +107,22 @@ export function mount({ report, spec, demo }: {
     icon(save,glyphs.download);
     save.disabled = !regressions.length;
   }
+  function demoLinks() {
+    if (!demo) return;
+    const links = el('div',root,'row demo-links');
+    const repo = 'https://github.com/AntonRychagov/widthproof';
+    if (tab === 0) btn(links,tr('Подставить свой текст →','Try your own text →'),'link',()=>switchTab(1));
+    if (tab === 1) btn(links,tr('Как запустить у себя →','Run locally →'),'link',()=>switchTab(2));
+    if (tab === 0 || tab === 1) {
+      el('a',links,'link',tr('Разбор ошибки на 360 px (EN)','Why 360 px fails')).href=repo+'/blob/main/docs/between-breakpoints.md';
+    }
+    el('a',links,'link feedback',tr('Оставить отзыв','Give feedback')).href=repo+'/issues/1';
+    el('a',links,'link mobile-github','GitHub').href=repo;
+    for (const link of links.querySelectorAll('a')) {
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+    }
+  }
   function showReport() {
     const top = el('div',root,'row between');
     el('h1',top,'',tr('Проверка адаптива','Responsive layout report'));
@@ -100,9 +130,10 @@ export function mount({ report, spec, demo }: {
       ? tr('Новых проблем · ','New issues · ') + regressions.length
       : tr('Новых проблем нет','No new issues'));
     el('p',root,'lead',demo
-      ? tr('Билет на поезд. Сравниваем исходную страницу с четырьмя вариантами текста.',
-           'Train ticket. Compare the original with four text variants.')
+      ? tr('На 359 px кнопка оплаты помещается, а на 360 px текст обрезается. Сравните четыре варианта текста с оригиналом.',
+           'At 359 px the long payment label fits. At 360 px it clips. Compare four text variants with the original.')
       : config.url);
+    demoLinks();
     const grid = el('div',root,'mainrow');
     const left = el('div',grid,'left');
     const right = el('div',grid,'panel');
@@ -227,6 +258,7 @@ export function mount({ report, spec, demo }: {
     el('h1',root,'',tr('Проверка через MCP','Checking layouts with MCP'));
     el('p',root,'lead',tr('ИИ-агент получает проблемные ширины, два снимка и тест Playwright. Показываем запись локального запуска.',
       'An agent receives failing widths, two screenshots and a Playwright test. This is a recorded local run.'));
+    demoLinks();
     const grid = el('div',root,'mainrow mcp-grid');
     const left = el('section',grid,'panel');
     const right = el('section',grid,'panel');
@@ -293,6 +325,7 @@ export function mount({ report, spec, demo }: {
       'For a project, replace --demo with --config and a JSON file path. The server runs locally. Only an agent with editor access can edit project CSS.'));
   }
   function howTo() {
+    demoLinks();
     const view = el('div',root,'panel steps');
     el('h2',view,'',tr('Проверить свою страницу','Check your own page'));
     el('p',view,'',tr('Нужны Node.js 22+ и свой проект. Скачайте архив, распакуйте и откройте терминал в папке с package.json.',
@@ -312,8 +345,11 @@ export function mount({ report, spec, demo }: {
     el('p',view,'',tr('Откройте widthproof-report/index.html. Автотест лежит рядом в repro.spec.mjs. Используйте синтетические данные. Страница видит подстановки, а отчёт содержит тексты и снимки.',
       'Open widthproof-report/index.html. The repro.spec.mjs test sits beside it. Use synthetic data. Target scripts see replacements and reports retain text and screenshots.'));
     el('h2',view,'',tr('Запустить скачанный тест','Run the downloaded test'));
-    el('p',view,'',tr('Поместите repro.spec.mjs в папку с исходной страницей и конфигурацией. Запустите до и после исправления CSS.',
-        'Place repro.spec.mjs beside the original page and configuration. Run before and after fixing CSS.'));
+    el('p',view,'',demo
+      ? tr('Для билета сохраните repro.spec.mjs в папке examples внутри распакованных исходников. Откройте терминал в examples. До исправления ожидаются три падения. Подключите fix.css в order.html и повторите тест.',
+           'Save repro.spec.mjs in the examples folder of the source ZIP. Run these commands from examples. Expect three failures. Link fix.css in order.html and repeat the test.')
+      : tr('Поместите repro.spec.mjs в папку с конфигурацией и запустите оттуда до и после исправления CSS. Для абсолютного пути укажите WIDTHPROOF_URL.',
+           'Run repro.spec.mjs from the config directory before and after fixing CSS. For absolute file paths set WIDTHPROOF_URL.'));
     el('pre',view,'','npm install -D @playwright/test@1.66.1\nnpx playwright test repro.spec.mjs');
     el('p',view,'',tr('Тест сверяет одну показательную ширину для каждой ошибки. Для остальных ширин повторите полную проверку.',
       'Each case covers one witness width. Run the full scan again to cover every configured width.'));
@@ -321,8 +357,9 @@ export function mount({ report, spec, demo }: {
   function workshop() {
     if (!demo) return;
     el('h1',root,'',tr('Проверь свой текст','Test your own copy'));
-    el('p',root,'lead',tr('Измени подпись или ширину. Макет пересчитается прямо в браузере.',
-         'Change the copy or the viewport width. The layout updates in your browser.'));
+    el('p',root,'lead',tr('Попробуй ширины 359 и 360 px с длинной надписью. Включи исправление CSS и сравни результат.',
+         'Compare the long label at 359 and 360 px. Then apply the CSS patch and check the same widths again.'));
+    demoLinks();
     const grid=el('div',root,'mainrow');
     const left=el('div',grid,'panel');
     const right=el('div',grid,'panel');

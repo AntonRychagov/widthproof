@@ -1,33 +1,38 @@
 # WidthProof
 
-[Открыть демо](https://widthproof.yanton.chatgpt.site/) · [Подключить MCP](#подключение-ии-агента-через-mcp) · [English](README.md) · [Пример страницы](examples/order.html) · [Настройки демо](examples/order.json) · [Лицензия MIT](LICENSE)
+[Подставить свой текст](https://widthproof.yanton.chatgpt.site/?lang=ru#try) · [Открыть отчёт](https://widthproof.yanton.chatgpt.site/?lang=ru) · [Подключить MCP](#подключение-ии-агента-через-mcp) · [English](README.md) · [Пример страницы](examples/order.html) · [Настройки демо](examples/order.json) · [Лицензия MIT](LICENSE)
 
 Кнопка «Оплатить» помещается на экране. А если заменить надпись на «Подтвердить и оплатить заказ»? WidthProof покажет, на каких ширинах текст обрезается, и сохранит тест Playwright для проверки исправления.
 
 Для каждой ширины WidthProof открывает исходную страницу и варианты с другим текстом в отдельных контекстах Chromium. В отчёт о новых дефектах попадают только те сочетания правила и CSS-селектора, которых не было на исходной странице при той же ширине.
 
+[![Кнопка помещается на 359 px, но обрезается в диапазоне от 360 до 387 px](https://widthproof.yanton.chatgpt.site/widthproof-preview.png)](https://widthproof.yanton.chatgpt.site/?lang=ru#try)
+
+[Разбор ошибки на 360 px (EN)](docs/between-breakpoints.md) · [Проверка через MCP](https://widthproof.yanton.chatgpt.site/?lang=ru#mcp) · [Оставить отзыв](https://github.com/AntonRychagov/widthproof/issues/1) · [Помочь проекту](CONTRIBUTING.md)
+
 ## Первый запуск
 
-Нужен Node.js 22 или новее. Распакуйте архив с исходниками, откройте PowerShell в папке с `package.json` и выполните команды.
+**Запустите пример с билетом в новой пустой папке.** Понадобится Node.js 22 или новее. Команды работают в PowerShell и в оболочках POSIX. npm установит [архив пакета 0.2.0](https://widthproof.yanton.chatgpt.site/widthproof-0.2.0.tgz) прямо с демосайта. Команда `node -e` скопирует файлы примера в папку `examples/`, где их можно редактировать.
 
-```powershell
+```sh
+npm init -y
+npm install --save-dev https://widthproof.yanton.chatgpt.site/widthproof-0.2.0.tgz
+npx playwright install chromium
+node -e "require('node:fs').cpSync('node_modules/widthproof/examples','examples',{recursive:true,force:false})"
+npx widthproof examples/order.json --out demo --no-fail
+```
+
+**Другой вариант — запуск из исходников.** Распакуйте [ZIP с исходным кодом](https://widthproof.yanton.chatgpt.site/widthproof-src.zip) и выполните команды в папке с `package.json`.
+
+```sh
 npm ci
 npx playwright install chromium
 npm run demo
-Start-Process .\demo\index.html
 ```
 
-В демо с покупкой билета намеренно заложены три ошибки. Длинная надпись обрезается, код бронирования растягивает страницу, а название тарифа перекрывает кнопку с подсказкой. Сравните снимки до и после замены текста.
+Откройте **`demo/index.html`** в браузере. В PowerShell это можно сделать командой `Start-Process ./demo/index.html`. Оба способа запуска проверяют 27 ширин с исходным текстом и четырьмя вариантами замены. Всего получится 135 измерений. В примере намеренно заложены три ошибки. Подпись кнопки оплаты обрезается, код бронирования растягивает страницу, а название тарифа перекрывает кнопку с подсказкой. С флагом `--no-fail` эти ошибки попадут в отчёт, и команда завершится успешно.
 
-Запустите `npm run verify:demo`, чтобы проверить [исправление CSS](examples/fix.css). Скрипт проверит те же варианты на двух копиях страницы. На первой должны воспроизвестись все три ошибки, на второй все проверки должны пройти.
-
-Если у вас архив пакета `widthproof-0.2.0.tgz`, положите его в папку своего проекта. Для запуска демо из пакета используйте команды ниже.
-
-```powershell
-npm install --save-dev ./widthproof-0.2.0.tgz
-npx playwright install chromium
-npx widthproof node_modules/widthproof/examples/order.json --out demo --no-fail
-```
+[Запустите сгенерированные тесты Playwright и проверьте исправление CSS](#повторная-проверка-в-playwright). В свежей копии исходников команда `npm run verify:demo` автоматически проверит страницу до и после исправления.
 
 ## Подключение ИИ-агента через MCP
 
@@ -37,10 +42,10 @@ npx widthproof node_modules/widthproof/examples/order.json --out demo --no-fail
 
 ### Codex CLI
 
-Выполните команды в PowerShell из папки с исходниками после первого запуска. Если установили архив пакета в свой проект, замените `dist/mcp.js` на `node_modules/widthproof/dist/mcp.js`.
+После установки архива пакета выполните команды в PowerShell из той же папки. Если вы собрали проект из исходников, замените `node_modules/widthproof/dist/mcp.js` на `dist/mcp.js`.
 
 ```powershell
-codex mcp add widthproof -- node "$PWD/dist/mcp.js" --demo
+codex mcp add widthproof -- node "$PWD/node_modules/widthproof/dist/mcp.js" --demo
 codex mcp get widthproof
 ```
 
@@ -77,7 +82,7 @@ codex mcp get widthproof
 
 Пустой объект `{}` в `widthproof_scan` запускает проверку по всем настроенным ширинам и вариантам. Можно выбрать до 64 разных целочисленных ширин внутри настроенного диапазона и указать нужные варианты по имени. Лимит одного вызова MCP составляет **500 измерений** с учётом оригинала. Две ширины, оригинал и четыре варианта демо дают десять измерений. Для более крупных проверок используйте CLI. Запрашивайте снимки и тест в той же сессии, индексы групп начинаются с нуля.
 
-MCP-сервер исключает адрес вашей страницы из сгенерированного теста. Перед запуском сохранённого теста задайте в `WIDTHPROOF_URL` адрес приложения или путь к файлу. Для демо при запуске из корня исходников укажите `./examples/order.html`.
+MCP-сервер исключает адрес вашей страницы из сгенерированного теста. Перед запуском сохранённого теста задайте в `WIDTHPROOF_URL` адрес приложения или путь к файлу. Для демо укажите `./examples/order.html` при запуске из папки, где выполнили [первый запуск](#первый-запуск).
 
 Сервер не меняет файлы приложения. Агент с отдельным доступом к редактору может внести правку и повторить проверку. Используйте вымышленные данные. MCP-клиент получает результаты и может передать модели снимки, селекторы и содержимое теста. Перед запуском просмотрите сгенерированный код.
 
@@ -164,15 +169,31 @@ try {
 
 ## Повторная проверка в Playwright
 
-После `npm run demo` выполните в PowerShell из корня исходников следующие команды.
+После любого из двух вариантов первого запуска останьтесь в папке, где лежат `demo/` и `examples/`. Один раз установите тестовый раннер командой `npm install --save-dev @playwright/test@1.66.1`.
+
+**Windows (PowerShell)**
 
 ```powershell
-npm install --save-dev @playwright/test@1.66.1
 $env:WIDTHPROOF_URL = "./examples/order.html"
 npx playwright test demo/repro.spec.mjs
+Remove-Item Env:WIDTHPROOF_URL
 ```
 
-На исходной странице ожидаются ошибки. Перед `</head>` в `examples/order.html` добавьте `<link rel="stylesheet" href="./fix.css">` и повторите последнюю команду с **тем же файлом тестов**. Затем выполните `Remove-Item Env:WIDTHPROOF_URL`. Без этой переменной Playwright разрешает относительный путь от текущей папки запуска.
+**macOS или Linux (оболочка POSIX)**
+
+```sh
+WIDTHPROOF_URL=./examples/order.html npx playwright test demo/repro.spec.mjs
+```
+
+На исходной странице тесты должны упасть с сообщением `Regression with replacement copy`. Вставьте следующую строку перед `</head>` в `examples/order.html`.
+
+```html
+<link rel="stylesheet" href="./fix.css">
+```
+
+Повторите блок команд для своей оболочки с **тем же файлом тестов**. Все три теста должны пройти. Если сначала запустить новое сканирование, оно перезапишет этот файл.
+
+При ошибке `ERR_FILE_NOT_FOUND` проверьте папку запуска. CLI отсчитывает относительный путь к странице от папки с JSON, а сгенерированный тест — от текущей папки терминала. Если вы пропустили копирование примера, укажите в `WIDTHPROOF_URL` путь `./node_modules/widthproof/examples/order.html` для воспроизведения исходных ошибок. Для запущенного приложения укажите его адрес, например `http://localhost:5173/checkout`.
 
 ## CI и конфиденциальность
 
@@ -190,4 +211,4 @@ npx playwright test demo/repro.spec.mjs
 
 Команда `npm run demo:interactive` проверяет билет от 320 до 420 CSS-пикселей с шагом в один пиксель до и после исправления. Затем откройте `demo/index.html`. Во вкладке «Свой текст» можно заменить название тарифа, код или надпись на кнопке и применить CSS-патч. Демо содержит только учебный пример. Для своего приложения запустите CLI с JSON-конфигурацией.
 
-Если Chromium уже установлен, можно указать путь к его исполняемому файлу через переменную окружения `WIDTHPROOF_CHROMIUM`. Для воспроизводимых измерений используйте Chromium, установленный вместе с Playwright.
+Для воспроизводимых измерений используйте Chromium из Playwright. Чтобы запустить CLI с другой совместимой сборкой Chromium, задайте путь к исполняемому файлу. Например, выполните `export WIDTHPROOF_CHROMIUM=/usr/bin/chromium` в оболочке POSIX или `$env:WIDTHPROOF_CHROMIUM = "C:/Chromium/chrome.exe"` в PowerShell, подставив свой путь. На запуск тестов через `npx playwright test` эта переменная не влияет.

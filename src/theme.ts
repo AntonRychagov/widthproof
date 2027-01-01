@@ -59,6 +59,9 @@ small,.small{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
 .left .axisnote{font:13px/1.4 var(--mono);margin-top:6px;color:var(--sub)}
 .link{color:var(--accent);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px}
 .link:hover{text-decoration:underline}
+.demo-links{gap:6px 20px;margin-top:10px}
+.demo-links .link{min-height:28px}
+.demo-links .mobile-github{display:none}
 .modes{gap:3px;width:fit-content;border-radius:9px;padding:4px;background:#eef0f6}
 .modes button{min-height:30px;padding:4px 11px;font-size:14px;font-weight:550;border-radius:6px;color:#505972}
 .modes button[aria-pressed=true]{color:var(--text);background:white;box-shadow:0 1px 3px #14194522}
@@ -104,6 +107,7 @@ iframe{border:0;transform-origin:top left;pointer-events:none}
 @media(min-width:1000px){.mainrow:has(#sandbox){grid-template-columns:40fr 60fr}}
 @media(max-width:970px){
   header .wrap{gap:22px}nav{gap:16px}.actions .project{display:none}
+  .demo-links .mobile-github{display:inline-flex}
   .mainrow,.mainrow.mcp-grid{grid-template-columns:minmax(0,1fr);gap:16px}
   .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
   .item{margin:0;padding:13px}.note{padding:0}.note p{margin-bottom:0}
@@ -127,6 +131,7 @@ iframe{border:0;transform-origin:top left;pointer-events:none}
   h2{font-size:19px}footer{margin-top:15px}.note p{font-size:13px}
 }
 @media(max-width:540px){
+  .demo-links{gap:5px 16px}
   .widths{grid-template-columns:repeat(2,1fr)}
   .stage.paired{flex-direction:column;align-items:center}
   .paired .shot{width:100%}

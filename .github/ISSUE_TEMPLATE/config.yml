@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Feedback on a trial run
+    url: https://github.com/AntonRychagov/widthproof/issues/1
+    about: Share one result or tell us what made installation difficult. Можно по-русски.

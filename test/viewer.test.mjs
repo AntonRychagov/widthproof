@@ -40,3 +40,33 @@ test('report escapes markdown table syntax and closing script tags',()=>{
   assert.ok(!markdown(report).includes(unsafe));
   assert.ok(!htmlReport(report).includes(unsafe));
 });
+
+test('demo links preserve language and section and keep typed copy out of the URL',async t=>{
+  const browser=await openBrowser();
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:320,height:820}});
+  const report=example();
+  const demo={frame:'<main>Fixture</main>',fix:'button{white-space:normal}',verified:2};
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  // Intercept the fixture fully in memory, no external site or request.
+  await page.route('https://fixture.invalid/**',route=>route.fulfill({
+    contentType:'text/html',body:htmlReport(report,demo)
+  }));
+  await page.goto('https://fixture.invalid/?lang=en#try');
+  assert.ok(await page.getByText('Test your own copy').isVisible());
+  assert.equal(await page.locator('.feedback').getAttribute('href'),'https://github.com/AntonRychagov/widthproof/issues/1');
+  assert.ok(await page.locator('.mobile-github').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('#copy').fill('local test copy');
+  await page.getByRole('button',{name:'Переключить на русский'}).click({timeout:2500});
+  assert.equal(page.url(),'https://fixture.invalid/?lang=ru#try');
+  assert.equal(await page.locator('#copy').inputValue(),'local test copy');
+  await page.getByRole('button',{name:'Как запустить',exact:true}).click({timeout:2500});
+  assert.equal(page.url(),'https://fixture.invalid/?lang=ru#setup');
+  await page.reload();
+  assert.ok(await page.getByText('Проверить свою страницу').isVisible());
+  await page.goto('https://fixture.invalid/?lang=en#mcp');
+  assert.ok(await page.getByText('Responsive layout report').isVisible());
+  assert.deepEqual(errors,[]);
+});
