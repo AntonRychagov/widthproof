@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إتمام الطلب · WidthProof</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;color:#22252b;background:#fff;font:16px/1.5 system-ui,sans-serif}
+    main{max-width:640px;margin:auto;padding:20px}
+    h1{font-size:22px;margin:0 0 12px}
+    dl{margin:0 0 20px}
+    dl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #d9dce2}
+    dd{margin:0}
+    footer{display:flex;align-items:center;gap:16px}
+    #total{flex:none;font-weight:bold}
+    #pay{flex:1;min-width:0;padding:12px 16px;border:0;border-radius:8px;color:#fff;background:#1d4f91;font:inherit;font-weight:bold;white-space:nowrap;overflow:hidden;cursor:pointer}
+  </style>
+</head>
+<body>
+<main>
+  <h1>إتمام الطلب</h1>
+  <dl>
+    <div><dt>دفتر ملاحظات</dt><dd>45 درهمًا</dd></div>
+    <div><dt>التوصيل</dt><dd>15 درهمًا</dd></div>
+  </dl>
+  <footer><span id="total">60 درهمًا</span><button id="pay" type="button">ادفع الآن</button></footer>
+</main>
+</body>
+</html>

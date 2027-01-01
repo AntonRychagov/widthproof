@@ -1,0 +1,8 @@
+{
+  "url": "./checkout.html",
+  "height": 450,
+  "range": { "from": 320, "to": 640, "step": 320 },
+  "variants": {
+    "Long Arabic label": { "#pay": "تأكيد الطلب والدفع ببطاقة الائتمان المحفوظة" }
+  }
+}
