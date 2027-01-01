@@ -1,0 +1,3 @@
+.pane-head { height: auto; min-height: var(--head); flex-wrap: wrap; padding-block: 8px; }
+.strategy { max-width: 100%; }
+.strategy button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }

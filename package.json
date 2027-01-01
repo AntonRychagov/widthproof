@@ -1,0 +1,65 @@
+{
+  "name": "widthproof",
+  "version": "0.2.0",
+  "description": "Local Playwright CLI and MCP server for responsive layout regressions caused by translations and real data.",
+  "type": "module",
+  "author": "Anton Rychagov",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "widthproof": "./dist/cli.js",
+    "widthproof-mcp": "./dist/mcp.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.ru.md",
+    "examples",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --test-concurrency=1 test/*.test.mjs",
+    "demo": "npm run build && node dist/cli.js examples/order.json --out demo --no-fail",
+    "prepack": "npm run build",
+    "verify:demo": "npm run build && node scripts/check-demo.mjs",
+    "demo:interactive": "npm run build && node scripts/check-demo.mjs --dense && node scripts/mcp-example.mjs && node scripts/interactive.mjs",
+    "mcp": "node dist/mcp.js",
+    "example:mcp": "npm run build && node scripts/mcp-example.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "playwright": "1.66.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.3"
+  },
+  "homepage": "https://widthproof.yanton.chatgpt.site/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AntonRychagov/widthproof.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AntonRychagov/widthproof/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "playwright",
+    "mcp",
+    "responsive",
+    "i18n",
+    "visual-testing"
+  ]
+}

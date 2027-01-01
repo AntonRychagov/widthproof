@@ -1,0 +1,30 @@
+import { fileURLToPath } from "node:url";
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { strict as assert } from 'node:assert';
+import { scan } from '../dist/scan.js';
+import { makeSpec } from '../dist/repro.js';
+const root = new URL('../', import.meta.url);
+const file = path => new URL(path, root);
+const out = fileURLToPath(file('demo/'));
+await mkdir(out, { recursive: true });
+const html = await readFile(file('examples/order.html'), 'utf8');
+const css = await readFile(file('examples/fix.css'), 'utf8');
+const config = JSON.parse(await readFile(file('examples/order.json'), 'utf8'));
+if (process.argv.includes('--dense')) config.range = {from:320, to:420, step:1, extra:[]};
+await writeFile(file('demo/order.html'), html);
+await writeFile(file('demo/fixed.html'), html.replace('</head>', '<style>' + css + '</style></head>'));
+for (const name of ['order','fixed']) {
+  config.url = './' + name + '.html';
+  await writeFile(file('demo/' + name + '.json'), JSON.stringify(config, null, 2));
+}
+const broken = await scan(out + 'order.json');
+await writeFile(file('demo/report.json'), JSON.stringify(broken));
+await writeFile(file('demo/repro.spec.mjs'), makeSpec(broken));
+console.log('Broken', broken.samples.length, broken.regressions.map(r => [r.rule,r.widths[0],r.widths.at(-1),r.worst.amount]));
+assert.deepEqual([...new Set(broken.regressions.map(r=>r.rule))].sort(), ['blocked','clipped','overflow']);
+assert.ok(broken.evidence.every(Boolean));
+assert.ok(broken.samples.filter(s=>s.variant==='base').every(s=>!s.findings.length));
+const fixed = await scan(out + 'fixed.json', {screenshots:false});
+console.log('Patched', fixed.samples.length, fixed.regressions);
+assert.deepEqual(fixed.samples.filter(s=>s.findings.length), []);
+await writeFile(file('demo/verified.json'), JSON.stringify({samples:fixed.samples.length,findings:0}));

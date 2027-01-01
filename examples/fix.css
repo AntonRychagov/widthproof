@@ -1,0 +1,6 @@
+/* Let the label wrap, even with unbroken codes. Keep help in the flow. */
+#pay, #code { white-space: normal; overflow-wrap: anywhere; }
+#pay { overflow: visible; }
+.tariff { height: auto; gap: 8px; justify-content: space-between; }
+#fare { position: static; min-width: 0; overflow-wrap: anywhere; }
+#info { flex-shrink: 0; }

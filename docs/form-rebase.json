@@ -1,0 +1,11 @@
+{
+  "url": "./form-rebase.html",
+  "height":900,
+  "range":{"from":320,"to":1024,"step":64,"extra":[360,375,390,412,430,768,820]},
+  "waitFor":"[data-mode=id]",
+  "variants":{
+    "Подробные подписи": {"[data-mode=id]":"По идентификатору","[data-mode=index]":"По позиции в списке"},
+    "Немецкий":{"[data-mode=id]":"Nach Kennung","[data-mode=index]":"Nach Reihenfolge"},
+    "Исходная версия с номером": {".draft":"Черновик документа № 1234567890"}
+  }
+}
