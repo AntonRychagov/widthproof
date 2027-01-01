@@ -1,0 +1,2 @@
+/* Let the payment label wrap instead of cutting it off. */
+#pay { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
